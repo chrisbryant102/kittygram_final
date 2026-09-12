@@ -22,7 +22,7 @@ services:
   frontend:
     env_file: .env
     image: chrisbryant102/kittygram_frontend
-    command: cp -r /app/build/. /static/
+    command: sh -c "cp -r /app/build/. /static/ && cp -r /app/build/static/. /static/"
     volumes:
       - static:/static
   gateway:
