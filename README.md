@@ -1,26 +1,72 @@
-#  Как работать с репозиторием финального задания
+# Kittygram
 
-## Что нужно сделать
+Kittygram — социальная сеть для любителей кошек. Пользователи могут регистрироваться, добавлять своих питомцев с фотографией, указывать имя, дату рождения, окрас и достижения каждого кота.
 
-Настроить запуск проекта Kittygram в контейнерах и CI/CD с помощью GitHub Actions
+## Функциональность
 
-## Как проверить работу с помощью автотестов
+- Регистрация и аутентификация пользователей
+- Добавление, редактирование и удаление профилей питомцев
+- Загрузка фотографий питомцев
+- Просмотр профилей других пользователей и их питомцев
+- REST API для работы с данными
 
-В корне репозитория создайте файл tests.yml со следующим содержимым:
-```yaml
-repo_owner: ваш_логин_на_гитхабе
-kittygram_domain: полная ссылка (https://доменное_имя) на ваш проект Kittygram
-taski_domain: полная ссылка (https://доменное_имя) на ваш проект Taski
-dockerhub_username: ваш_логин_на_докерхабе
+## Стек технологий
+
+- Python 3.12, Django 5.1, Django REST Framework
+- React (frontend)
+- PostgreSQL
+- Docker, Docker Compose
+- Nginx
+- GitHub Actions (CI/CD)
+
+## Автор
+
+chrisbryant102
+
+## Как развернуть проект локально
+
+1. Клонируйте репозиторий:
+```bash
+git clone https://github.com/chrisbryant102/kittygram_final.git
+cd kittygram_final
 ```
 
-Скопируйте содержимое файла `.github/workflows/main.yml` в файл `kittygram_workflow.yml` в корневой директории проекта.
+2. Создайте файл `.env` в корне проекта (см. раздел "Переменные окружения" ниже).
 
-Для локального запуска тестов создайте виртуальное окружение, установите в него зависимости из backend/requirements.txt и запустите в корневой директории проекта `pytest`.
+3. Соберите и запустите контейнеры:
+```bash
+docker compose up --build
+```
 
-## Чек-лист для проверки перед отправкой задания
+4. Примените миграции и соберите статику:
+```bash
+docker compose exec backend python manage.py migrate
+docker compose exec backend python manage.py collectstatic
+docker compose exec backend cp -r /app/collected_static/. /backend_static/
+```
 
-- Проект Taski доступен по доменному имени, указанному в `tests.yml`.
-- Проект Kittygram доступен по доменному имени, указанному в `tests.yml`.
-- Пуш в ветку main запускает тестирование и деплой Kittygram, а после успешного деплоя вам приходит сообщение в телеграм.
-- В корне проекта есть файл `kittygram_workflow.yml`.
+5. Создайте суперпользователя (при необходимости):
+```bash
+docker compose exec backend python manage.py createsuperuser
+```
+
+6. Проект будет доступен по адресу: `http://localhost:9000/`
+
+## Переменные окружения
+
+Создайте файл `.env` в корне проекта со следующими переменными (пример — в файле `.env.example`):
+```
+POSTGRES_USER=django_user
+POSTGRES_PASSWORD=mysecretpassword
+POSTGRES_DB=django
+DB_HOST=db
+DB_PORT=5432
+ALLOWED_HOSTS=localhost,127.0.0.1
+```
+
+## CI/CD
+
+Проект настроен на автоматическое тестирование и деплой через GitHub Actions:
+- при пуше в любую ветку запускаются тесты бэкенда (flake8, Django tests) и фронтенда;
+- при пуше в ветку main, после успешного прохождения тестов, собираются и публикуются Docker-образы на Docker Hub, после чего происходит автоматический деплой на боевой сервер;
+- по завершении деплоя в Telegram приходит уведомление об успешном обновлении проекта.
