@@ -1,5 +1,7 @@
 # Kittygram
 
+[![Main Kittygram Workflow](https://github.com/chrisbryant102/kittygram_final/actions/workflows/main.yml/badge.svg)](https://github.com/chrisbryant102/kittygram_final/actions/workflows/main.yml)
+
 Kittygram — социальная сеть для любителей кошек. Пользователи могут регистрироваться, добавлять своих питомцев с фотографией, указывать имя, дату рождения, окрас и достижения каждого кота.
 
 ## Функциональность
